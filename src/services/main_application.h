@@ -24,7 +24,7 @@ public:
 
         static bool successInitButtons[2]{};
         for (uint8_t i = 0; i < 2; i++)
-            successInitButtons[i] = ctx->buttons[i].begin();
+            successInitButtons[i] = ctx->buttons[i].beginInput();
         return successInitButtons;
     }
 

@@ -28,7 +28,7 @@ private:
 public:
     DigitalSensorComponent(const gpio_dt_spec *pin);
 
-    const int8_t begin();
+    const int8_t beginInput();
     const int8_t beginOutput();
     const int8_t beginInterrupt(std::function<void()> cb);
     int8_t enableInterrupt(gpio_flags_t mode = GPIO_INT_EDGE_TO_ACTIVE);

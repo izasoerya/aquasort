@@ -4,7 +4,7 @@ DigitalSensorComponent::DigitalSensorComponent(const gpio_dt_spec *pin) : _pin(p
 {
 }
 
-const int8_t DigitalSensorComponent::begin()
+const int8_t DigitalSensorComponent::beginInput()
 {
     if (gpio_is_ready_dt(_pin))
         return gpio_pin_configure_dt(_pin, GPIO_INPUT);
@@ -20,7 +20,7 @@ const int8_t DigitalSensorComponent::beginOutput()
 
 const int8_t DigitalSensorComponent::beginInterrupt(std::function<void()> cb)
 {
-    int result = begin();
+    int result = beginInput();
     if (result == 0)
     {
         _onTriggered = cb;
