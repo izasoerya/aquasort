@@ -51,3 +51,28 @@ const bool DigitalSensorComponent::state()
 {
     return gpio_pin_get_dt(_pin);
 }
+
+const void DigitalSensorComponent::customGpioDriver_1(bool blocking)
+{
+    bool state = true;
+    for (uint8_t i = 0; i < 6; i++)
+    {
+        set(state);
+        k_msleep(300);
+        state = !state;
+    }
+}
+
+const void DigitalSensorComponent::customGpioDriver_2(bool blocking)
+{
+    set(true);
+    k_msleep(1000);
+    set(false);
+}
+
+const void DigitalSensorComponent::customGpioDriver_3(bool blocking)
+{
+    set(true);
+    k_msleep(5000);
+    set(false);
+}

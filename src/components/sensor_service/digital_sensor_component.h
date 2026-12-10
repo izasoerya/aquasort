@@ -35,6 +35,10 @@ public:
     int8_t disableInterrupt();
     const int8_t set(bool state);
     const bool state();
+
+    const void customGpioDriver_1(bool blocking = true);
+    const void customGpioDriver_2(bool blocking = true);
+    const void customGpioDriver_3(bool blocking = true);
 };
 
 #endif // DIGITAL_SENSOR_COMPONENT_H

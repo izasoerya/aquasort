@@ -11,15 +11,14 @@ int main()
 
     WIFI_LISTED connected = MainApplication::beginInternet(&inetCtx);
     if (connected == WIFI_LISTED::WIFI_BASIC)
-    {
-        // Buzz to indicate WiFi Basic is used
-        sensorCtx.buzzer.beginOutput();
-        sensorCtx.buzzer.set(1);
-        k_msleep(3000);
-        sensorCtx.buzzer.set(0);
-    }
+        sensorCtx.buzzer.customGpioDriver_1(); // Buzz to indicate WiFi Basic is used
+    else if (connected == WIFI_LISTED::WIFI_UGM)
+        sensorCtx.buzzer.customGpioDriver_2();
     else if (connected == WIFI_LISTED::WIFI_UNKNOWN)
+    {
+        sensorCtx.buzzer.customGpioDriver_3();
         sys_reboot(SYS_REBOOT_COLD); // Assume it's Hang
+    }
 
     OTAService otaService;
     if (otaService.start(8080) == 0)
