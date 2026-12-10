@@ -9,6 +9,13 @@ int main()
     TaskSensorContext sensorCtx;
     TaskWiFiContext inetCtx;
 
+    if (sensorCtx.buzzer.beginOutput() != 0)
+        printk("Buzzer GPIO init failed\n");
+
+    sensorCtx.buzzer.set(1);
+    k_msleep(500);
+    sensorCtx.buzzer.set(0);
+
     WIFI_LISTED connected = MainApplication::beginInternet(&inetCtx);
     if (connected == WIFI_LISTED::WIFI_BASIC)
         sensorCtx.buzzer.customGpioDriver_1(); // Buzz to indicate WiFi Basic is used
