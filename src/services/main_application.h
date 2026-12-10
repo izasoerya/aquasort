@@ -3,6 +3,7 @@
 
 #include "../contexts/task_sensor_context.h"
 #include "../contexts/task_wifi_context.h"
+#include "../utils/enum.h"
 
 class MainApplication
 {
@@ -38,20 +39,17 @@ public:
         return stateButton;
     }
 
-    static bool beginInternet(void *pvParam)
+    static WIFI_LISTED beginInternet(void *pvParam)
     {
         TaskWiFiContext *ctx = static_cast<TaskWiFiContext *>(pvParam);
 
         constexpr uint8_t kMaxAttempts = 5;
         WiFiService *candidates[] = {&ctx->ugmWiFi, &ctx->basicWiFi};
 
-        // Both services share one radio, so both see the same connect/disconnect
-        // events. Reuse the link that is up instead of re-running the sequence
-        // (which would disconnect a working basic link to retry UGM on every push).
         static WiFiService *active = nullptr;
         if (active != nullptr && active->isConnected())
-            return true;
-        active = nullptr;
+            return active == &ctx->basicWiFi ? WIFI_LISTED::WIFI_BASIC : WIFI_LISTED::WIFI_UGM;
+        active = nullptr; // Reset WiFiService to forget old connection
 
         for (WiFiService *wifi : candidates)
         {
@@ -70,15 +68,17 @@ public:
                     printk("[WiFi] Connected via %s, Device IP: %s\n",
                            wifi == &ctx->ugmWiFi ? "UGM" : "basic", wifi->localIP());
                     active = wifi;
-                    return true;
+                    return active == &ctx->basicWiFi ? WIFI_LISTED::WIFI_BASIC
+                                                     : WIFI_LISTED::WIFI_UGM;
                 }
                 printk("[WiFi] %s attempt %u/%u failed: %d\n",
                        wifi == &ctx->ugmWiFi ? "UGM" : "basic", attempt, kMaxAttempts, ret);
+
                 k_sleep(K_SECONDS(5));
             }
         }
         printk("[WiFi] All connection attempts failed\n");
-        return false;
+        return WIFI_LISTED::WIFI_UNKNOWN;
     }
 
     static int16_t pushDataToSupabase(void *pvParam, uint16_t *payload)

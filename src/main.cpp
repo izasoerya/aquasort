@@ -9,8 +9,16 @@ int main()
     TaskSensorContext sensorCtx;
     TaskWiFiContext inetCtx;
 
-    bool connected = MainApplication::beginInternet(&inetCtx);
-    if (!connected)
+    WIFI_LISTED connected = MainApplication::beginInternet(&inetCtx);
+    if (connected == WIFI_LISTED::WIFI_BASIC)
+    {
+        // Buzz to indicate WiFi Basic is used
+        sensorCtx.buzzer.beginOutput();
+        sensorCtx.buzzer.set(1);
+        k_msleep(3000);
+        sensorCtx.buzzer.set(0);
+    }
+    else if (connected == WIFI_LISTED::WIFI_UNKNOWN)
         sys_reboot(SYS_REBOOT_COLD); // Assume it's Hang
 
     OTAService otaService;
