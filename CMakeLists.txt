@@ -18,6 +18,7 @@ target_include_directories(app PRIVATE
     src/components
     src/services
     src/contexts
+    src/utils
 )
 
 zephyr_linker_sources(SECTIONS src/components/ota_service/sections-rom.ld)
