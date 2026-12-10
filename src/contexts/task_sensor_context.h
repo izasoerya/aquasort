@@ -26,6 +26,10 @@ struct TaskSensorContext
         GPIO_DT_SPEC_GET(DT_NODELABEL(pump_0), gpios);
     DigitalSensorComponent pump;
 
+    inline static constexpr struct gpio_dt_spec buzzerSpec =
+        GPIO_DT_SPEC_GET(DT_NODELABEL(buzzer_0), gpios);
+    DigitalSensorComponent buzzer;
+
     TaskSensorContext()
         : sensors{
               PassCounterComponent(&sensorSpec[0]),
@@ -39,6 +43,9 @@ struct TaskSensorContext
           },
           pump{
               DigitalSensorComponent(&pumpSpec),
+          },
+          buzzer{
+              DigitalSensorComponent(&buzzerSpec),
           }
     {
     }
