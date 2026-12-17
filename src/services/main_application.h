@@ -39,43 +39,35 @@ public:
         return stateButton;
     }
 
+    /**
+     * @brief Connect to the basic hotspot (UGM-Hotspot is intentionally not tried).
+     * @retval WIFI_BASIC   Connected.
+     * @retval WIFI_UNKNOWN All attempts failed; the caller is expected to reboot.
+     */
     static WIFI_LISTED beginInternet(void *pvParam)
     {
         TaskWiFiContext *ctx = static_cast<TaskWiFiContext *>(pvParam);
+        WiFiService &wifi = ctx->basicWiFi;
+
+        if (wifi.isConnected())
+            return WIFI_LISTED::WIFI_BASIC;
 
         constexpr uint8_t kMaxAttempts = 5;
-        WiFiService *candidates[] = {&ctx->ugmWiFi, &ctx->basicWiFi};
-
-        static WiFiService *active = nullptr;
-        if (active != nullptr && active->isConnected())
-            return active == &ctx->basicWiFi ? WIFI_LISTED::WIFI_BASIC : WIFI_LISTED::WIFI_UGM;
-        active = nullptr; // Reset WiFiService to forget old connection
-
-        for (WiFiService *wifi : candidates)
+        for (uint8_t attempt = 1; attempt <= kMaxAttempts; attempt++)
         {
-            if (wifi != candidates[0])
-                wifi->disconnect();
-
-            for (uint8_t attempt = 1; attempt <= kMaxAttempts; attempt++)
+            int ret = wifi.connect(ctx->ssid, ctx->password, K_SECONDS(15));
+            if (ret == 0)
             {
-                int16_t ret = -ENOTCONN;
-                if (wifi == &ctx->ugmWiFi)
-                    ret = wifi->connect(ctx->usernameUGM, ctx->passwordUGM, K_SECONDS(15));
-                else if (wifi == &ctx->basicWiFi)
-                    ret = wifi->connect(ctx->ssid, ctx->password, K_SECONDS(15));
-                if (ret == 0)
-                {
-                    printk("[WiFi] Connected via %s, Device IP: %s\n",
-                           wifi == &ctx->ugmWiFi ? "UGM" : "basic", wifi->localIP());
-                    active = wifi;
-                    return active == &ctx->basicWiFi ? WIFI_LISTED::WIFI_BASIC
-                                                     : WIFI_LISTED::WIFI_UGM;
-                }
-                printk("[WiFi] %s attempt %u/%u failed: %d\n",
-                       wifi == &ctx->ugmWiFi ? "UGM" : "basic", attempt, kMaxAttempts, ret);
-
-                k_sleep(K_SECONDS(5));
+                printk("[WiFi] Connected via basic, Device IP: %s\n", wifi.localIP());
+                return WIFI_LISTED::WIFI_BASIC;
             }
+            printk("[WiFi] basic attempt %u/%u failed: %d\n", attempt, kMaxAttempts, ret);
+
+            // Drop a half-open link (joined but no DHCP lease), otherwise the next
+            // connect() sees it as connected and returns success without an IP.
+            wifi.disconnect();
+            if (attempt < kMaxAttempts)
+                k_sleep(K_SECONDS(5));
         }
         printk("[WiFi] All connection attempts failed\n");
         return WIFI_LISTED::WIFI_UNKNOWN;

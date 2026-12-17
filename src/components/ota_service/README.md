@@ -147,19 +147,18 @@ back to the previous firmware on the next boot. Fix the problem and upload again
 The device also advertises its network hostname through mDNS:
 
 ```text
-aquasort_device.local
+aquasort-device.local
 ```
 
 This works from Windows (`curl.exe` in PowerShell) but **not from WSL2**, which has no
-mDNS resolver. Some resolvers also reject the `_` in the name; renaming it to
-`aquasort-device` (in `prj.conf` and `task_wifi_context.h`) avoids that.
+mDNS resolver. The name is set in both `prj.conf` and `task_wifi_context.h`; keep them in sync.
 
 ```powershell
 curl.exe --fail-with-body `
   --request POST `
   --header "Content-Type: application/octet-stream" `
   --data-binary "@\\wsl.localhost\<distro>\home\izasoerya\zephyrproject\build\aquasort\zephyr\zephyr.signed.bin" `
-  http://aquasort_device.local:8080/ota
+  http://aquasort-device.local:8080/ota
 ```
 
 ## Response statuses

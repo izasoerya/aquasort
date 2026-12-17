@@ -19,12 +19,10 @@ int main()
     WIFI_LISTED connected = MainApplication::beginInternet(&inetCtx);
     if (connected == WIFI_LISTED::WIFI_BASIC)
         sensorCtx.buzzer.customGpioDriver_1(); // Buzz to indicate WiFi Basic is used
-    else if (connected == WIFI_LISTED::WIFI_UGM)
-        sensorCtx.buzzer.customGpioDriver_2();
     else if (connected == WIFI_LISTED::WIFI_UNKNOWN)
     {
         sensorCtx.buzzer.customGpioDriver_3();
-        sys_reboot(SYS_REBOOT_COLD); // Assume it's Hang
+        sys_reboot(SYS_REBOOT_COLD); // Basic hotspot unreachable, start over
     }
 
     OTAService otaService;
